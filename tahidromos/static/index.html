@@ -212,7 +212,7 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
   top:0;bottom:0;width:1px;background:var(--line-2)}
 
 /* ---------------------------------------------------------------- reader */
-.reader{display:flex;flex-direction:column;min-height:0;background:var(--bg)}
+.reader{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--bg)}
 .reader-body{overflow-y:auto;flex:1;min-height:0;padding:22px 26px 60px}
 .headline{font-size:19px;font-weight:660;margin:0 0 14px;line-height:1.35}
 .meta{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);
@@ -1006,8 +1006,10 @@ function applyDevice(){
   frame.style.width = device.w + "px";
   frame.style.height = device.h + "px";
   frame.style.transform = `scale(${preview.zoom})`;
-  // The scaled box still reserves its unscaled size, so pull the stage in.
+  // The scaled box still reserves its unscaled size, so pull the stage in on both axes;
+  // a reserved width would also widen the stage that fitPreview() measures.
   frame.style.marginBottom = `${-device.h * (1 - preview.zoom)}px`;
+  frame.style.marginInline = `${-device.w * (1 - preview.zoom) / 2}px`;
   $("dims").textContent = `${device.w} × ${device.h}`;
   $("zoom-level").textContent = Math.round(preview.zoom * 100) + "%";
   localStorage.setItem("device", preview.device);

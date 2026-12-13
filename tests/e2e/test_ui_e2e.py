@@ -426,6 +426,31 @@ def test_the_device_preview_resizes_the_frame(ui):
                    - width) < 3, f"{device} frame is not {width}px"
 
 
+@pytest.mark.parametrize("preset", ["Laptop", "Desktop"])
+def test_a_device_wider_than_the_reader_is_fitted_inside_the_window(ui, preset):
+    """A scaled frame still takes up its full width in the layout. The reader's grid track grew
+    to hold it and pushed the reader past the window, and "fit" measured that widened stage, so
+    it stayed at 100% and never pulled the preview back."""
+    select_mailbox(ui, "alice@tahidromos.test")
+    open_message(ui, "receipt")
+    ui.click('[data-testid="view-html"]')
+    ui.select_option('[data-testid="device-select"]', preset)
+    ui.click('[data-testid="zoom-fit"]')
+    ui.wait_for_timeout(300)
+
+    layout = ui.evaluate("""() => {
+        const stage = document.querySelector('[data-testid="preview-stage"]');
+        return { app: document.querySelector('[data-testid="reader"]').parentElement.scrollWidth,
+                 window: innerWidth, stageContent: stage.scrollWidth, stageVisible: stage.clientWidth };
+    }""")
+    assert layout["app"] <= layout["window"], \
+        f"the app is {layout['app']}px wide in a {layout['window']}px window"
+    assert layout["stageContent"] <= layout["stageVisible"] + 1, \
+        f"the fitted preview is {layout['stageContent']}px wide in a {layout['stageVisible']}px stage"
+    zoom = int(ui.locator('[data-testid="zoom-level"]').inner_text().rstrip("%"))
+    assert zoom < 100, f"{preset} was not fitted: {zoom}%"
+
+
 def test_the_template_is_readable_at_phone_width(ui):
     """A template that overflows at 393px is broken, however good it looks wide."""
     select_mailbox(ui, "alice@tahidromos.test")
